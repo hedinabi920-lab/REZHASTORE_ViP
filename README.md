@@ -1,1 +1,0 @@
-# REZHASTORE_ViP
