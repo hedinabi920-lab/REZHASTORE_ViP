@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REZHA KEY SERVER & ADMIN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#050509; --card:#11111a; --border:rgba(255,255,255,0.08); --accent:#00f2fe; --accent2:#7c3aed; --text:#f8fafc; --muted:#94a3b8; --danger:#ef4444; --success:#10b981; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Vazirmatn',sans-serif; }
+    body { background:var(--bg); color:var(--text); padding:18px; min-height:100vh; }
+    .container { max-width:1200px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:18px; }
+    .btn { border:none; cursor:pointer; padding:10px 16px; border-radius:10px; font-weight:700; color:#fff; background:var(--accent2); }
+    .btn-cyan { background:linear-gradient(135deg,var(--accent2),var(--accent)); }
+    .btn-danger { background:var(--danger); }
+    .btn-success { background:var(--success); }
+    .input { width:100%; padding:11px 13px; border-radius:10px; background:rgba(0,0,0,0.45); border:1px solid var(--border); color:#fff; margin-bottom:10px; outline:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    th,td { padding:10px; border-bottom:1px solid var(--border); text-align:right; }
+    th { color:var(--accent); }
+    .hidden { display:none !important; }
+    .tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    .tab { padding:10px 16px; border-radius:10px; background:#1a1a28; color:var(--muted); border:1px solid var(--border); cursor:pointer; font-weight:700; }
+    .tab.active { background:var(--accent2); color:#fff; border-color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div id="loginBox" class="card" style="max-width:420px; margin:12vh auto; text-align:center;">
+    <h2 style="margin-bottom:10px;">🛡️ سێرڤەری کلیل و ئەدمین</h2>
+    <p style="color:var(--muted); margin-bottom:20px;">تەنها بە ئیمەیڵی ئەدمین دەکرێتەوە.</p>
+    <button id="adminLoginBtn" class="btn btn-cyan" style="width:100%;">چوونەژوورەوە بە Google</button>
+  </div>
+
+  <div id="adminPanel" class="container hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h2>⚙️ REZHA VIP — سێرڤەری کلیل و کۆنتڕۆڵ</h2>
+      <button id="logoutBtn" class="btn btn-danger">چوونەدەرەوە</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-t="keysTab">🔑 کلیلەکان</button>
+      <button class="tab" data-t="filesTab">📦 بەرزکردنەوەی فایل</button>
+      <button class="tab" data-t="usersTab">👥 بەکارهێنەران</button>
+      <button class="tab" data-t="sponsorsTab">📢 سپۆنسەر</button>
+    </div>
+
+    <div id="keysTab" class="card">
+      <h3>🔑 دروستکردنی کلیلی نوێ</h3>
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <input id="customKeyCode" class="input" placeholder="کلیل (بەتاڵ بێت خۆی دروست دەکات)" />
+          <input id="keyFileUrl" class="input" placeholder="لینکی فایل (ئارەزوومەندانە)" />
+          <button id="createKeyBtn" class="btn btn-cyan">دروستکردنی کلیل</button>
+        </div>
+        <div id="keysList" style="max-height:360px; overflow:auto;"></div>
+      </div>
+    </div>
+
+    <div id="filesTab" class="card hidden">
+      <h3>📦 بەرزکردنەوەی فایل (Firebase Storage)</h3>
+      <input id="prodTitle" class="input" placeholder="ناوی فایل" />
+      <input id="prodDesc" class="input" placeholder="وەسف" />
+      <input id="prodPrice" class="input" type="number" placeholder="نرخ بە کۆین" />
+      <input id="prodFile" class="input" type="file" />
+      <button id="uploadProdBtn" class="btn btn-cyan">بەرزکردنەوە</button>
+      <div id="uploadStatus" style="margin-top:10px; color:var(--accent);"></div>
+    </div>
+
+    <div id="usersTab" class="card hidden" style="overflow-x:auto;">
+      <h3>👥 کۆنتڕۆڵی بەکارهێنەران</h3>
+      <table style="margin-top:12px;"><thead><tr><th>ناو</th><th>ئیمەیڵ</th><th>کۆین</th><th>ڕیفێڕاڵ</th><th>کردار</th></tr></thead><tbody id="usersTbody"></tbody></table>
+    </div>
+
+    <div id="sponsorsTab" class="card hidden" style="overflow-x:auto;">
+      <h3>📢 داواکارییەکانی سپۆنسەر</h3>
+      <table style="margin-top:12px;"><thead><tr><th>چەناڵ</th><th>میمبەر</th><th>کۆین</th><th>ئیمەیڵ</th><th>دۆخ</th></tr></thead><tbody id="sponsorsTbody"></tbody></table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "rezha-store.firebaseapp.com",
+      projectId: "rezha-store",
+      storageBucket: "rezha-store.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    const ADMIN_EMAILS = ["hedinabi920@gmail.com"];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
+
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      ["keysTab","filesTab","usersTab","sponsorsTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(t.dataset.t).classList.remove("hidden");
+    }));
+
+    getRedirectResult(auth).catch((e) => { if (e && e.message) alert("هەڵە: " + e.message); });
+    document.getElementById("adminLoginBtn").addEventListener("click", () => signInWithRedirect(auth, new GoogleAuthProvider()));
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { document.getElementById("loginBox").classList.remove("hidden"); document.getElementById("adminPanel").classList.add("hidden"); return; }
+      if (!ADMIN_EMAILS.includes(user.email)) { alert("دەسەڵاتی ئەدمینت نییە!"); await signOut(auth); return; }
+      document.getElementById("loginBox").classList.add("hidden"); document.getElementById("adminPanel").classList.remove("hidden");
+      loadKeys(); loadUsers(); loadSponsors();
+    });
+
+    document.getElementById("createKeyBtn").addEventListener("click", async () => {
+      const p = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+      const code = document.getElementById("customKeyCode").value.trim() || `REZHA-${p()}-${p()}`;
+      const fileUrl = document.getElementById("keyFileUrl").value.trim();
+      await addDoc(collection(db, "keys"), { code, fileUrl, used: false, createdAt: serverTimestamp() });
+      document.getElementById("customKeyCode").value = ""; document.getElementById("keyFileUrl").value = ""; loadKeys();
+    });
+
+    async function loadKeys() {
+      const snap = await getDocs(collection(db, "keys")), box = document.getElementById("keysList");
+      box.innerHTML = "";
+      snap.forEach(d => {
+        const k = d.data(), row = document.createElement("div");
+        row.style.cssText = "padding:10px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;";
+        row.innerHTML = `<span><b>${k.code}</b> — ${k.used ? "بەکارهاتوو" : "ئامادە"}</span><button class="btn btn-danger" style="padding:4px 10px;">سڕینەوە</button>`;
+        row.querySelector("button").addEventListener("click", async () => { await deleteDoc(doc(db, "keys", d.id)); loadKeys(); });
+        box.appendChild(row);
+      });
+    }
+
+    document.getElementById("uploadProdBtn").addEventListener("click", async () => {
+      const title = document.getElementById("prodTitle").value.trim(), description = document.getElementById("prodDesc").value.trim();
+      const price = Number(document.getElementById("prodPrice").value || 0), file = document.getElementById("prodFile").files[0];
+      if (!title || !file) return alert("ناو و فایل هەڵبژێرە.");
+      document.getElementById("uploadStatus").textContent = "لە بەرزکردنەوەدایە...";
+      const fileRef = ref(storage, `products/${Date.now()}_${file.name}`);
+      await uploadBytes(fileRef, file);
+      const downloadUrl = await getDownloadURL(fileRef);
+      await addDoc(collection(db, "products"), { title, description, price, downloadUrl, createdAt: serverTimestamp() });
+      document.getElementById("uploadStatus").textContent = "بڵاوکرایەوە ✅";
+    });
+
+    async function loadUsers() {
+      const snap = await getDocs(collection(db, "users")), tbody = document.getElementById("usersTbody");
+      tbody.innerHTML = "";
+      snap.forEach(d => {
+        const u = d.data(), tr = document.createElement("tr");
+        tr.innerHTML = `<td>${u.name||""}</td><td>${u.email||""}</td><td>${u.coins||0}</td><td>${u.refCount||0}</td><td style="display:flex;gap:6px;"><button class="btn btn-success" data-act="add">+1 کۆین</button><button class="btn btn-danger" data-act="ban">${u.banned?"لابردنی بلۆک":"بلۆک"}</button></td>`;
+        tr.querySelector('[data-act="add"]').addEventListener("click", async () => { await updateDoc(doc(db, "users", d.id), { coins: increment(1) }); loadUsers(); });
+        tr.querySelector('[data-act="ban"]').addEventListener("click", async () => { await updateDoc(doc(db, "users", d.id), { banned: !u.banned }); loadUsers(); });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadSponsors() {
+      const snap = await getDocs(collection(db, "sponsors")), tbody = document.getElementById("sponsorsTbody");
+      tbody.innerHTML = "";
+      snap.forEach(d => {
+        const s = d.data(), tr = document.createElement("tr");
+        tr.innerHTML = `<td>${s.channel}</td><td>${s.members}</td><td>${s.cost}</td><td>${s.userEmail||""}</td><td><button class="btn ${s.status==='done'?'btn-success':'btn-cyan'}">${s.status==='done'?'تەواو':'تەواوکردن'}</button></td>`;
+        tr.querySelector("button").addEventListener("click", async () => { await updateDoc(doc(db, "sponsors", d.id), { status: "done" }); loadSponsors(); });
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
