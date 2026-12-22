@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REZHA STORE VIP | بەڕێوەبردنی ئەدمین</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07070b; --card: rgba(18, 18, 28, 0.85); --border: rgba(255, 255, 255, 0.08);
+      --accent: #00f2fe; --accent2: #7c3aed; --gold: #fbbf24; --text: #f8fafc;
+      --muted: #94a3b8; --danger: #ef4444; --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, var(--bg) 45%),
+                  radial-gradient(circle at bottom left, #083344, var(--bg) 40%);
+      color: var(--text); min-height: 100vh; padding: 18px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .glass {
+      background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border);
+      border-radius: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); padding: 20px;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .brand { font-size: 1.4rem; font-weight: 800; background: linear-gradient(90deg, var(--accent), #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; background: rgba(0,242,254,0.12); color: var(--accent); margin-bottom: 10px; }
+    .input { width: 100%; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,0.45); border: 1px solid var(--border); color: #fff; font-size: 0.95rem; margin-bottom: 12px; outline: none; }
+    .btn { border: none; cursor: pointer; padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; width: 100%; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111; width: 100%; }
+    .btn-outline { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
+    .msg { margin-top: 10px; font-size: 0.9rem; min-height: 20px; }
+    .item { padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); margin-bottom: 10px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="glass topbar">
+      <div>
+        <div class="brand">REZHA STORE VIP — ADMIN</div>
+        <div id="adminStatus" style="color: var(--muted); font-size: 0.85rem;">پشکنینی هەژمار...</div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="./" class="btn btn-outline">گەڕانەوە بۆ ستۆر</a>
+        <button id="adminLoginBtn" class="btn btn-outline">چوونەژوورەوە بە Google</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="glass">
+        <span class="badge">Admin Coins</span>
+        <h3>🪙 ناردنی کۆین بۆ بەکارهێنەر</h3>
+        <input id="targetUserInput" class="input" placeholder="ئیمەیڵ یان UIDـی بەکارهێنەر" />
+        <input id="coinAmountInput" class="input" type="number" placeholder="بڕی کۆین (نموونە: 20 یان -5)" />
+        <button id="sendCoinsBtn" class="btn btn-gold">ناردنی کۆین</button>
+        <div id="adminCoinMsg" class="msg"></div>
+      </div>
+
+      <div class="glass">
+        <span class="badge">Products</span>
+        <h3>📦 زیادکردنی فایل / بەرهەم</h3>
+        <input id="prodTitle" class="input" placeholder="ناوی فایل یان کلیل" />
+        <input id="prodDesc" class="input" placeholder="کورتە وەسف" />
+        <input id="prodPrice" class="input" type="number" placeholder="نرخ بە کۆین (نموونە: 5)" />
+        <input id="prodUrl" class="input" placeholder="لینکی داگرتن (ئارەزوومەندانە)" />
+        <button id="addProdBtn" class="btn btn-primary">زیادکردنی بەرهەم</button>
+        <div id="prodMsg" class="msg"></div>
+      </div>
+
+      <div class="glass">
+        <span class="badge">License Keys</span>
+        <h3>🔑 دروستکردنی کلیل (بێ سێرڤەری دەرەکی)</h3>
+        <input id="keyCode" class="input" placeholder="کۆدی کلیل (نموونە: REZHA-VIP-100)" />
+        <input id="keyFileUrl" class="input" placeholder="لینکی فایل (ئارەزوومەندانە)" />
+        <button id="addKeyBtn" class="btn btn-primary">پاشەکەوتکردنی کلیل</button>
+        <div id="keyMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <div class="glass" style="margin-top: 18px;">
+      <span class="badge">Sponsors</span>
+      <h3>📢 داواکارییەکانی سپۆنسەر</h3>
+      <div id="sponsorsList" style="margin-top: 12px; color: var(--muted);">چاوەڕوانی لۆگین...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, query, where, getDocs, doc, getDoc,
+      updateDoc, addDoc, increment, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDmPnDxJ7odzpBlEqT9o9of4z1qCY5Ktus",
+      authDomain: "rezha-store.firebaseapp.com",
+      projectId: "rezha-store",
+      storageBucket: "rezha-store.firebasestorage.app",
+      messagingSenderId: "865891110974",
+      appId: "1:865891110974:web:e5341e6aae315fc354c16f",
+      measurementId: "G-VRHD0YLS63"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const adminStatus = document.getElementById("adminStatus");
+    const adminLoginBtn = document.getElementById("adminLoginBtn");
+
+    adminLoginBtn.addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        adminStatus.textContent = "هەڵەی لۆگین: " + (err.code || err.message);
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        adminStatus.textContent = "لۆگین نەبوویت — بۆ بەڕێوەبردن بچۆ ژوورەوە.";
+        return;
+      }
+      adminStatus.textContent = `ئەدمین: ${user.email || user.uid}`;
+      loadSponsors();
+    });
+
+    document.getElementById("sendCoinsBtn").addEventListener("click", async () => {
+      const target = document.getElementById("targetUserInput").value.trim();
+      const amount = Number(document.getElementById("coinAmountInput").value);
+      const msg = document.getElementById("adminCoinMsg");
+
+      if (!target || !Number.isFinite(amount) || amount === 0) {
+        msg.innerHTML = `<span style="color:#ef4444;">ئیمەیڵ/UID و بڕی کۆینێکی دروست بنووسە.</span>`;
+        return;
+      }
+
+      try {
+        let userDocRef = null;
+        if (target.includes("@")) {
+          const q = query(collection(db, "users"), where("email", "==", target));
+          const snap = await getDocs(q);
+          if (!snap.empty) userDocRef = snap.docs[0].ref;
+        } else {
+          const directRef = doc(db, "users", target);
+          const directSnap = await getDoc(directRef);
+          if (directSnap.exists()) userDocRef = directRef;
+        }
+
+        if (!userDocRef) {
+          msg.innerHTML = `<span style="color:#ef4444;">ئەم بەکارهێنەرە لە users نەدۆزرایەوە.</span>`;
+          return;
+        }
+
+        await updateDoc(userDocRef, { coins: increment(amount) });
+        msg.innerHTML = `<span style="color:#10b981;">${amount} کۆین بە سەرکەوتوویی نێردرا ✅</span>`;
+        document.getElementById("coinAmountInput").value = "";
+      } catch (err) {
+        msg.innerHTML = `<span style="color:#ef4444;">هەڵە: ${err.code || err.message}</span>`;
+      }
+    });
+
+    document.getElementById("addProdBtn").addEventListener("click", async () => {
+      const title = document.getElementById("prodTitle").value.trim();
+      const description = document.getElementById("prodDesc").value.trim();
+      const price = Number(document.getElementById("prodPrice").value || 0);
+      const downloadUrl = document.getElementById("prodUrl").value.trim();
+      const msg = document.getElementById("prodMsg");
+      if (!title) { msg.innerHTML = `<span style="color:#ef4444;">ناوی بەرهەم بنووسە.</span>`; return; }
+      try {
+        await addDoc(collection(db, "products"), { title, description, price, downloadUrl, createdAt: serverTimestamp() });
+        msg.innerHTML = `<span style="color:#10b981;">بەرهەم زیاد کرا ✅</span>`;
+        document.getElementById("prodTitle").value = "";
+        document.getElementById("prodDesc").value = "";
+        document.getElementById("prodPrice").value = "";
+        document.getElementById("prodUrl").value = "";
+      } catch (err) {
+        msg.innerHTML = `<span style="color:#ef4444;">هەڵە: ${err.code || err.message}</span>`;
+      }
+    });
+
+    document.getElementById("addKeyBtn").addEventListener("click", async () => {
+      const code = document.getElementById("keyCode").value.trim();
+      const fileUrl = document.getElementById("keyFileUrl").value.trim();
+      const msg = document.getElementById("keyMsg");
+      if (!code) { msg.innerHTML = `<span style="color:#ef4444;">کۆدی کلیل بنووسە.</span>`; return; }
+      try {
+        await addDoc(collection(db, "keys"), { code, fileUrl, used: false, createdAt: serverTimestamp() });
+        msg.innerHTML = `<span style="color:#10b981;">کلیل پاشەکەوت کرا ✅</span>`;
+        document.getElementById("keyCode").value = "";
+        document.getElementById("keyFileUrl").value = "";
+      } catch (err) {
+        msg.innerHTML = `<span style="color:#ef4444;">هەڵە: ${err.code || err.message}</span>`;
+      }
+    });
+
+    async function loadSponsors() {
+      const box = document.getElementById("sponsorsList");
+      try {
+        const snap = await getDocs(collection(db, "sponsors"));
+        if (snap.empty) { box.textContent = "هیچ داواکارییەکی سپۆنسەر نییە."; return; }
+        box.innerHTML = "";
+        snap.forEach(d => {
+          const s = d.data();
+          const el = document.createElement("div");
+          el.className = "item";
+          el.innerHTML = `<b>${s.channel || "-"}</b> | میمبەر: ${s.members || 0} | کۆین: ${s.cost || 0} | بەکارهێنەر: ${s.userEmail || s.uid || "-"} | دۆخ: ${s.status || "pending"}`;
+          box.appendChild(el);
+        });
+      } catch (err) {
+        box.textContent = "نەتوانرا سپۆنسەرەکان بخوێنرێنەوە: " + (err.code || err.message);
+      }
+    }
+  </script>
+</body>
+</html>
